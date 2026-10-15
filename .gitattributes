@@ -1,0 +1,3 @@
+# LF sempre: o hash do script no Content-Security-Policy do index.html
+# depende dos finais de linha. Com CRLF, o navegador bloquearia o script.
+* text=auto eol=lf
