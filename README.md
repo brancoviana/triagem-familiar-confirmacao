@@ -1,8 +1,9 @@
 # Triagem Familiar: página de confirmação de e-mail
 
 Página estática para onde o link do e-mail de confirmação de cadastro do app
-**Triagem Familiar** leva. Ela diz, em português, que o e-mail foi
-confirmado e, no Android, mostra o botão "Abrir o app"
+**Triagem Familiar** leva. Ela diz, em português, se o e-mail foi
+confirmado, se o link expirou ou se houve uma falha (aberta sem nada na
+URL, mostra só uma orientação neutra) e, no Android, mostra o botão "Abrir o app"
 (`triagemfamiliar://email-confirmado`).
 
 Publicada pelo GitHub Pages em
@@ -12,9 +13,10 @@ Publicada pelo GitHub Pages em
 
 - Não tem chave, credencial, código do app nem dado de ninguém.
 - Não lê, guarda nem envia os tokens ou códigos que o Supabase coloca na
-  URL. O script só verifica se existe parâmetro de **erro** (para mostrar
-  "link expirado ou já usado") e depois apaga a query e o fragmento da
-  barra de endereço.
+  URL. O script só verifica se eles **existem** e consulta o código de
+  **erro**, para escolher a mensagem. Depois troca a query e o fragmento da
+  barra de endereço por um marcador fixo (`#confirmado`, `#expirado` ou
+  `#falha`), para que recarregar a página mostre a mesma mensagem.
 - Não carrega nada de fora: sem analytics, fontes, imagens ou scripts
   externos. O `Content-Security-Policy` (`default-src 'none'`) faz o
   navegador bloquear qualquer requisição que a página tente fazer.
