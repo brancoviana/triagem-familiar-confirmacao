@@ -1,10 +1,9 @@
-# Triagem Familiar: página de confirmação de e-mail
+# Triagem Familiar: aviso para links antigos de confirmação
 
-Página estática para onde o link do e-mail de confirmação de cadastro do app
-**Triagem Familiar** leva. Ela diz, em português, se o e-mail foi
-confirmado, se o link expirou ou se houve uma falha (aberta sem nada na
-URL, mostra só uma orientação neutra) e, no Android, mostra o botão "Abrir o app"
-(`triagemfamiliar://email-confirmado`).
+Página estática que recebia o link do e-mail de confirmação de cadastro do
+app **Triagem Familiar**. O app não tem mais conta, login nem servidor
+(funciona só no aparelho), então a página hoje mostra apenas um aviso para
+quem abrir um link antigo.
 
 Publicada pelo GitHub Pages em
 <https://brancoviana.github.io/triagem-familiar-confirmacao/>.
@@ -12,15 +11,11 @@ Publicada pelo GitHub Pages em
 ## O que esta página NÃO faz
 
 - Não tem chave, credencial, código do app nem dado de ninguém.
-- Não lê, guarda nem envia os tokens ou códigos que o Supabase coloca na
-  URL. O script só verifica se eles **existem** e consulta o código de
-  **erro**, para escolher a mensagem. Depois troca a query e o fragmento da
-  barra de endereço por um marcador fixo (`#confirmado`, `#expirado` ou
-  `#falha`), para que recarregar a página mostre a mesma mensagem.
+- Não lê nem guarda os parâmetros da URL. Links antigos podem trazer tokens
+  do Supabase; o script só apaga a query e o fragmento da barra de endereço.
 - Não carrega nada de fora: sem analytics, fontes, imagens ou scripts
   externos. O `Content-Security-Policy` (`default-src 'none'`) faz o
   navegador bloquear qualquer requisição que a página tente fazer.
-- O botão "Abrir o app" não passa nenhum parâmetro para o app.
 
 ## Se mudar o script
 

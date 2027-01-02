@@ -6,99 +6,32 @@
 <!-- Segurança: a página não carrega nada de fora e não consegue enviar nada
      para lugar nenhum (connect-src, img-src, form-action e demais 'none').
      O único script permitido é o abaixo, identificado pelo hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-I6hH3iy/O42St3kTGv6M7Iv5kPLwwG2R0/B1W13Wl74='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-spKqZMH30QeBAmgwK3xhryjP9CXMJ0Ru2+9o9lltod4='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>Triagem Familiar</title>
 <style>
-  :root { color-scheme: light dark; --fundo: #f8fafc; --cartao: #ffffff; --texto: #0f172a; --suave: #475569; --azul: #1d4ed8; --borda: #e2e8f0; }
-  @media (prefers-color-scheme: dark) { :root { --fundo: #0f172a; --cartao: #1e293b; --texto: #f1f5f9; --suave: #cbd5e1; --azul: #93c5fd; --borda: #334155; } }
+  :root { color-scheme: light dark; --fundo: #f8fafc; --cartao: #ffffff; --texto: #0f172a; --suave: #475569; --borda: #e2e8f0; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #0f172a; --cartao: #1e293b; --texto: #f1f5f9; --suave: #cbd5e1; --borda: #334155; } }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--fundo); color: var(--texto); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 480px; width: 100%; background: var(--cartao); border: 1px solid var(--borda); border-radius: 16px; padding: 28px 24px; }
   h1 { font-size: 1.4rem; line-height: 1.3; margin: 0 0 12px; }
   p { margin: 0 0 12px; color: var(--suave); }
-  .botao { display: block; text-align: center; margin: 20px 0 8px; padding: 14px 16px; border-radius: 10px; background: var(--azul); color: #fff; font-weight: 600; text-decoration: none; }
-  @media (prefers-color-scheme: dark) { .botao { color: #0f172a; } }
-  .nota { font-size: 0.9rem; }
-  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main>
-  <!-- Visível por padrão (inclusive sem JavaScript): não afirma que confirmou. -->
-  <section id="neutro">
-    <h1>Triagem Familiar</h1>
-    <p>Abra o app no seu celular e entre com o seu e-mail e a senha que você cadastrou.</p>
-    <p>Se o app disser que o e-mail ainda não foi confirmado, abra o link que enviamos para o seu e-mail.</p>
-  </section>
-
-  <section id="confirmado" hidden>
-    <h1>E-mail confirmado</h1>
-    <p>Pronto! Sua conta no <strong>Triagem Familiar</strong> está ativa.</p>
-    <p>Abra o app no seu celular e entre com o seu e-mail e a senha que você cadastrou.</p>
-  </section>
-
-  <section id="expirado" hidden>
-    <h1>Este link não vale mais</h1>
-    <p>O link de confirmação expirou ou já foi usado.</p>
-    <p>Se você já confirmou o e-mail antes, é só abrir o app no celular e entrar com o seu e-mail e senha.</p>
-    <p>Se o app disser que o e-mail ainda não foi confirmado, faça o cadastro de novo no app, com o mesmo e-mail, para receber um link novo. <strong>Use a mesma senha do primeiro cadastro:</strong> é ela que continua valendo.</p>
-  </section>
-
-  <section id="falha" hidden>
-    <h1>Não foi possível confirmar agora</h1>
-    <p>Aconteceu um problema ao confirmar o seu e-mail.</p>
-    <p>Espere alguns minutos e abra de novo o link que enviamos para o seu e-mail.</p>
-  </section>
-
-  <a id="abrir-app" class="botao" href="triagemfamiliar://email-confirmado" hidden>Abrir o app Triagem Familiar</a>
-  <p id="nota-app" class="nota" hidden>Se o botão não fizer nada, o app não está instalado neste aparelho. Abra-o no celular onde você fez o cadastro.</p>
+  <h1>O Triagem Familiar não usa mais conta</h1>
+  <p>Você não precisa confirmar e-mail nem criar senha. É só abrir o app no seu celular.</p>
+  <p>As informações da sua família ficam guardadas só no aparelho.</p>
 </main>
 <script>
-(function () {
-  // Dos tokens e códigos, só se verifica se EXISTEM; o valor não é usado,
-  // guardado nem enviado. O único valor consultado é o de error_code.
-  var busca = new URLSearchParams(window.location.search);
-  var fragmento = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-  function tem(nome) { return busca.has(nome) || fragmento.has(nome); }
-
-  var titulos = {
-    confirmado: "E-mail confirmado",
-    expirado: "Link expirado",
-    falha: "Não confirmado"
-  };
-
-  var estado = "neutro";
-  if (tem("error") || tem("error_code")) {
-    var codigo = fragmento.get("error_code") || busca.get("error_code");
-    estado = codigo === "otp_expired" ? "expirado" : "falha";
-  } else if (tem("access_token") || tem("code")) {
-    estado = "confirmado";
-  } else {
-    // Página recarregada: o marcador deixado abaixo diz qual era o estado.
-    var marcador = window.location.hash.slice(1);
-    if (Object.prototype.hasOwnProperty.call(titulos, marcador)) { estado = marcador; }
-  }
-
-  // Tira da barra de endereço e do histórico tudo o que o Supabase pôs na URL.
-  // Fica só o marcador do estado, para que recarregar mostre a mesma mensagem.
+  // Links antigos de confirmação podem trazer tokens do Supabase na URL.
+  // Nada é lido: a query e o fragmento só são apagados da barra de endereço.
   if (window.location.search || window.location.hash) {
-    window.history.replaceState(null, "", window.location.pathname + (estado === "neutro" ? "" : "#" + estado));
+    window.history.replaceState(null, "", window.location.pathname);
   }
-
-  if (estado !== "neutro") {
-    document.getElementById("neutro").hidden = true;
-    document.getElementById(estado).hidden = false;
-    document.title = titulos[estado] + " · Triagem Familiar";
-  }
-
-  // O botão só aparece no Android, onde o app existe.
-  if (/Android/i.test(navigator.userAgent)) {
-    document.getElementById("abrir-app").hidden = false;
-    document.getElementById("nota-app").hidden = false;
-  }
-})();
 </script>
 </body>
 </html>
